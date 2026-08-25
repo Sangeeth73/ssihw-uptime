@@ -1,0 +1,26 @@
+name: uptime
+
+on:
+  schedule:
+    - cron: '*/5 * * * *'
+  workflow_dispatch:
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    steps:
+      - name: LMS frontend
+        run: |
+          code=$(curl -s -o /dev/null -w '%{http_code}' --max-time 20 https://lms.tuning-thoughts.com/)
+          echo "frontend: $code"
+          [ "$code" = "200" ] || [ "$code" = "307" ] || exit 1
+      - name: LMS API health
+        run: |
+          code=$(curl -s -o /dev/null -w '%{http_code}' --max-time 20 https://api.tuning-thoughts.com/api/v1/health)
+          echo "api: $code"
+          [ "$code" = "200" ] || exit 1
+      - name: Exams
+        run: |
+          code=$(curl -s -o /dev/null -w '%{http_code}' -L --max-time 20 https://exams.tuning-thoughts.com/)
+          echo "exams: $code"
+          [ "$code" = "200" ] || exit 1
